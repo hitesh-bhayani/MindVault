@@ -7,8 +7,7 @@ def run_e2e_diagnostic():
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page()
-        
-        # Immediate binding check
+
         for attempt in range(5):
             try:
                 page.goto("http://127.0.0.1:5001", timeout=3000)
@@ -21,11 +20,12 @@ def run_e2e_diagnostic():
             print("❌ Error: Playwright could not bind to port 5001")
             browser.close()
             return False
-            
+
         try:
             assert "MindVault" in page.title(), "Title Assert Verification Failed!"
-            page.wait_for_selector("#vault-title", timeout=3000)
-            print("✓ Verified UI Component: Knowledge Node Container Found.")
+            page.wait_for_selector("text=Knowledge Fabric", timeout=3000)
+            page.wait_for_selector("text=Capture Knowledge", timeout=3000)
+            print("✓ Verified UI: Knowledge Fabric and Capture Knowledge panels found.")
             page.screenshot(path="verification_screenshot.png", full_page=True)
             print("✓ Validation Snapshot safely saved to 'verification_screenshot.png'")
             browser.close()
