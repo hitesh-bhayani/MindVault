@@ -1,14 +1,21 @@
 # MindVault
 
-Autonomous Neural Knowledge Vault — a local, AI-powered bookmark manager and knowledge graph.
+A local bookmark manager. You save a link, and a language model running on your own machine (through Ollama) gives it a one-word category. Nothing is sent to an outside service.
+
+![MindVault screenshot](docs/screenshot.png)
 
 ## Stack
 
-- **FastHTML** — Python HTML framework
-- **SQLite** (via `fastlite`) — persistent storage
-- **Tailwind CSS** — utility-first styling (CDN)
-- **Ollama + Qwen 2.5 Coder 14B** — local LLM auto-tagging
-- **Playwright** — E2E browser testing
+- **FastHTML**: Python web framework
+- **SQLite** (via `fastlite`): storage in a local file
+- **Tailwind CSS**: styling, loaded from the CDN
+- **Ollama with `qwen2.5-coder:14b`**: local tagging model
+- **Playwright**: end-to-end UI check
+
+## Requirements
+
+- Python 3 and a virtual environment (see Setup)
+- [Ollama](https://ollama.com) running locally on port 11434, with the model pulled: `ollama pull qwen2.5-coder:14b`
 
 ## Setup
 
@@ -28,12 +35,18 @@ python app.py
 
 Opens at `http://127.0.0.1:5001`.
 
-## Usage
+## How it works
 
-1. Enter a **Title** and **URL** for a resource.
-2. Click **Analyze & Inject Node** — the app calls a local Ollama model to auto-tag the entry.
-3. The node appears in the **Knowledge Fabric** panel with its AI-assigned tag.
-4. All data persists in `mindvault_storage.db`.
+1. Enter a **Title** and **URL** and click **Analyze & Inject Node**.
+2. The app asks the local model for one category word (for example AI, Dev, Design, Finance).
+3. The entry appears in the **Knowledge Fabric** list with its tag, and is saved to `mindvault_storage.db`.
+
+## Limits
+
+- If Ollama is not running, or the model takes longer than 15 seconds (a cold start can), the entry is saved with the tag `General`. Nothing is retried.
+- There is no login: anyone who can reach the port can add or read entries, so keep it on localhost.
+- Tags are one word and not validated against a fixed list.
+- Tests are a single end-to-end smoke check (`test_ui.py`); there are no unit tests or CI yet.
 
 ## Test
 
@@ -43,9 +56,6 @@ source .venv/bin/activate
 python test_ui.py
 ```
 
-## Pipeline
+## License
 
-`build_pipeline.py` is an autonomous build script that:
-- Generates app code
-- Runs Playwright E2E validations
-- Pushes to GitHub (requires `GITHUB_TOKEN` and `GITHUB_USERNAME`)
+MIT. See [LICENSE](LICENSE).
